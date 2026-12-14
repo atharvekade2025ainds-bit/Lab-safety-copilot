@@ -1,0 +1,2165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Lab Safety Copilot — AICTE–IBM SkillsBuild 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+/* ── Design tokens ───────────────────────────────────────────── */
+:root {
+  /* Surfaces */
+  --canvas:        #f1f5f9;
+  --surface:       #ffffff;
+  --surface-raised: #f8fafc;
+  --border:        #e2e8f0;
+  --border-soft:   #f1f5f9;
+  /* Text */
+  --text:          #0f172a;
+  --text-2:        #334155;
+  --text-3:        #64748b;
+  --text-4:        #94a3b8;
+  /* Brand */
+  --ibm:           #2563eb;
+  --ibm-dark:      #1d4ed8;
+  --ibm-deeper:    #1e40af;
+  --ibm-light:     #eff6ff;
+  --ibm-mid:       #dbeafe;
+  /* Header gradient stops */
+  --h-from:        #0f172a;
+  --h-mid:         #1e293b;
+  --h-to:          #0f4c81;
+  /* Accents */
+  --cyan:          #06b6d4;
+  --cyan-light:    #cffafe;
+  --teal:          #0d9488;
+  --teal-light:    #ccfbf1;
+  --amber:         #d97706;
+  --amber-light:   #fef3c7;
+  --coral:         #ef4444;
+  --coral-light:   #fee2e2;
+  --danger:        #dc2626;
+  --danger-bg:     #fff1f2;
+  --danger-border: #fecaca;
+  --warn-bg:       #fffbeb;
+  --warn-border:   #fcd34d;
+  /* SOP category accent bars */
+  --cat-psu:       #3b82f6;
+  --cat-osc:       #0d9488;
+  --cat-sld:       #d97706;
+  --cat-gen:       #8b5cf6;
+  /* Shadows */
+  --shadow-sm:     0 1px 3px rgba(15,23,42,.06), 0 1px 2px rgba(15,23,42,.04);
+  --shadow-card:   0 8px 24px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.04);
+  --shadow-dock:   0 -4px 24px rgba(15,23,42,.10), 0 -1px 4px rgba(15,23,42,.06);
+  --shadow-pill:   0 2px 8px rgba(37,99,235,.18);
+  /* Misc */
+  --radius:        8px;
+  --radius-lg:     12px;
+  --radius-xl:     16px;
+  --header-h:      58px;
+  --sidebar-w:     320px;
+  --dock-h:        auto;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  height: 100%;
+  font-family: 'IBM Plex Sans', 'Inter', system-ui, sans-serif;
+  font-size: 14px;
+  color: var(--text);
+  background: var(--canvas);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Dot-grid texture on canvas */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: radial-gradient(circle, #cbd5e1 1px, transparent 1px);
+  background-size: 24px 24px;
+  opacity: .35;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── Scrollbar ───────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+/* ── Header ──────────────────────────────────────────────────── */
+header {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 200;
+  height: var(--header-h);
+  background: linear-gradient(135deg, var(--h-from) 0%, var(--h-mid) 60%, var(--h-to) 100%);
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  gap: 14px;
+  box-shadow: 0 2px 16px rgba(15,23,42,.35);
+}
+/* very subtle noise overlay on header */
+header::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  opacity: .4;
+}
+.header-left   { display: flex; align-items: center; gap: 10px; z-index: 1; }
+.header-icon   { font-size: 24px; line-height: 1; filter: drop-shadow(0 0 6px rgba(6,182,212,.5)); }
+.header-title  { font-size: 15px; font-weight: 700; color: #fff; letter-spacing: .2px; }
+.header-sub    { font-size: 11px; color: rgba(255,255,255,.6); margin-top: 1px; font-weight: 400; }
+.header-right  { margin-left: auto; display: flex; align-items: center; gap: 10px; z-index: 1; }
+
+/* Glassmorphic badge */
+/* Add SOP button in header */
+.add-sop-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255,255,255,.12);
+  border: 1px solid rgba(255,255,255,.22);
+  border-radius: 20px;
+  padding: 5px 13px;
+  font-size: 11.5px;
+  font-weight: 600;
+  font-family: inherit;
+  color: rgba(255,255,255,.9);
+  cursor: pointer;
+  letter-spacing: .2px;
+  white-space: nowrap;
+  transition: background .15s, border-color .15s;
+  z-index: 1;
+}
+.add-sop-btn:hover {
+  background: rgba(255,255,255,.22);
+  border-color: rgba(255,255,255,.4);
+}
+
+/* User pill in header */
+.user-pill {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(255,255,255,.10);
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 20px;
+  padding: 4px 10px 4px 6px;
+  font-size: 11px;
+  font-weight: 500;
+  color: rgba(255,255,255,.9);
+  letter-spacing: .15px;
+  white-space: nowrap;
+  z-index: 1;
+  gap: 6px;
+}
+.user-avatar {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #38bdf8, #818cf8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  flex-shrink: 0;
+}
+.logout-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  margin-left: 2px;
+  cursor: pointer;
+  color: rgba(255,255,255,.55);
+  font-size: 12px;
+  line-height: 1;
+  transition: color .12s;
+  display: flex;
+  align-items: center;
+}
+.logout-btn:hover { color: rgba(255,255,255,.95); }
+
+/* ── Login screen ────────────────────────────────────────────── */
+#loginScreen {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  background: linear-gradient(145deg, #0f172a 0%, #1e293b 55%, #0f172a 100%);
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+#loginScreen.visible { display: flex; }
+/* subtle dot-grid on login bg */
+#loginScreen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, rgba(148,163,184,.18) 1px, transparent 1px);
+  background-size: 28px 28px;
+  pointer-events: none;
+}
+.login-card {
+  position: relative;
+  background: #1e293b;
+  border: 1px solid rgba(99,122,169,.30);
+  border-radius: 20px;
+  box-shadow: 0 32px 80px rgba(0,0,0,.55), 0 4px 20px rgba(0,0,0,.3);
+  width: 100%;
+  max-width: 420px;
+  overflow: hidden;
+}
+.login-brand {
+  padding: 28px 28px 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.login-brand-icon { font-size: 28px; filter: drop-shadow(0 0 8px rgba(6,182,212,.5)); }
+.login-brand-title { font-size: 17px; font-weight: 700; color: #f1f5f9; letter-spacing: .2px; }
+.login-brand-sub   { font-size: 11px; color: #64748b; margin-top: 1px; }
+.login-tagline {
+  padding: 14px 28px 0;
+  font-size: 12.5px;
+  color: #94a3b8;
+  line-height: 1.6;
+}
+
+/* Tabs */
+.login-tabs {
+  display: flex;
+  margin: 20px 28px 0;
+  background: rgba(15,23,42,.6);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 2px;
+}
+.login-tab {
+  flex: 1;
+  border: none;
+  background: none;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  font-family: inherit;
+  color: #64748b;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+}
+.login-tab.active {
+  background: #2563eb;
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(37,99,235,.4);
+}
+
+/* Form body */
+.login-form-area { padding: 20px 28px 0; display: flex; flex-direction: column; gap: 13px; }
+.login-field { display: flex; flex-direction: column; gap: 5px; }
+.login-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #94a3b8;
+  letter-spacing: .4px;
+  text-transform: uppercase;
+}
+.login-field input,
+.login-field select {
+  border: 1px solid rgba(99,122,169,.3);
+  border-radius: 8px;
+  padding: 10px 13px;
+  font-size: 13.5px;
+  font-family: inherit;
+  color: #e2e8f0;
+  background: rgba(15,23,42,.7);
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+  line-height: 1.4;
+}
+.login-field input::placeholder { color: #475569; }
+.login-field input:focus,
+.login-field select:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59,130,246,.18);
+}
+.phone-row { display: flex; gap: 8px; }
+.phone-row select {
+  flex-shrink: 0;
+  width: 94px;
+  color: #e2e8f0;
+  background: rgba(15,23,42,.7);
+  border: 1px solid rgba(99,122,169,.3);
+  border-radius: 8px;
+  padding: 10px 8px;
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+  appearance: auto;
+}
+.phone-row select:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,.18); }
+.phone-row input { flex: 1; }
+
+/* Buttons */
+.login-actions { padding: 18px 28px 0; display: flex; flex-direction: column; gap: 9px; }
+.login-submit {
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 20px;
+  font-size: 14px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  letter-spacing: .2px;
+  box-shadow: 0 4px 14px rgba(37,99,235,.4);
+  transition: filter .15s, transform .1s;
+}
+.login-submit:hover { filter: brightness(1.1); transform: translateY(-1px); }
+.login-submit:active { transform: translateY(0); }
+.login-guest {
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 10px;
+  padding: 11px 20px;
+  font-size: 13.5px;
+  font-weight: 600;
+  font-family: inherit;
+  color: #94a3b8;
+  cursor: pointer;
+  transition: background .15s, color .15s, border-color .15s;
+  text-align: center;
+}
+.login-guest:hover { background: rgba(255,255,255,.10); color: #e2e8f0; border-color: rgba(255,255,255,.22); }
+.login-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #334155;
+  font-size: 11px;
+}
+.login-divider::before, .login-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: rgba(99,122,169,.18);
+}
+
+/* Error / status */
+.login-error {
+  margin: 0 28px;
+  font-size: 12px;
+  color: #f87171;
+  min-height: 16px;
+  display: none;
+}
+.login-error.visible { display: block; }
+.login-footer {
+  padding: 16px 28px 24px;
+  font-size: 11px;
+  color: #334155;
+  text-align: center;
+}
+
+/* ── Personalized welcome banner in chat ─────────────────────── */
+/* ── Hero Welcome Card (unified dark-slate greeting) ────────── */
+.hero-welcome {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  border: 1px solid rgba(99,102,241,.35);
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #1d4ed8 100%);
+  box-shadow: 0 12px 28px rgba(15,23,42,.18), 0 2px 8px rgba(15,23,42,.12);
+  padding: 20px 20px 18px;
+}
+/* Watermark icon */
+.hero-welcome::after {
+  content: '🧪';
+  position: absolute;
+  right: 14px;
+  bottom: -6px;
+  font-size: 68px;
+  opacity: .06;
+  pointer-events: none;
+  line-height: 1;
+  filter: grayscale(1);
+}
+/* Status badge pill */
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(99,102,241,.18);
+  border: 1px solid rgba(99,102,241,.35);
+  border-radius: 20px;
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #a5b4fc;
+  letter-spacing: .2px;
+  margin-bottom: 11px;
+  width: fit-content;
+}
+.hero-badge-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: #818cf8;
+  box-shadow: 0 0 5px #818cf8;
+  animation: pulse-dot 2s infinite;
+  flex-shrink: 0;
+}
+.hero-welcome h2 {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.35;
+  margin-bottom: 5px;
+  letter-spacing: .1px;
+}
+.hero-welcome p {
+  font-size: 12.5px;
+  color: #cbd5e1;
+  line-height: 1.65;
+  max-width: 520px;
+}
+/* Dismiss button */
+.hero-dismiss {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 6px;
+  width: 24px; height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: rgba(255,255,255,.45);
+  font-size: 13px;
+  line-height: 1;
+  transition: background .12s, color .12s;
+}
+.hero-dismiss:hover { background: rgba(255,255,255,.16); color: rgba(255,255,255,.9); }
+
+/* ── Add SOP / Rule modal ────────────────────────────────────── */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(15,23,42,.55);
+  z-index: 400;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(3px);
+  padding: 20px;
+}
+.modal-overlay.open { display: flex; }
+.modal-box {
+  background: var(--surface);
+  border-radius: var(--radius-xl);
+  box-shadow: 0 24px 60px rgba(15,23,42,.22), 0 4px 16px rgba(15,23,42,.12);
+  width: 100%;
+  max-width: 520px;
+  overflow: hidden;
+  animation: modalIn .2s cubic-bezier(.22,.68,0,1.2);
+}
+@keyframes modalIn { from{transform:scale(.94);opacity:0} to{transform:scale(1);opacity:1} }
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(to right, #f8faff, #fff);
+}
+.modal-header h3 {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.modal-header .modal-close {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 4px 10px;
+  cursor: pointer;
+  font-size: 12px;
+  font-family: inherit;
+  font-weight: 500;
+  color: var(--text-3);
+  transition: background .12s, color .12s;
+}
+.modal-header .modal-close:hover { background: #fee2e2; color: var(--danger); border-color: #fca5a5; }
+.modal-body { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.modal-field { display: flex; flex-direction: column; gap: 5px; }
+.modal-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-2);
+  letter-spacing: .3px;
+  text-transform: uppercase;
+}
+.modal-field input,
+.modal-field textarea {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 9px 12px;
+  font-size: 13px;
+  font-family: inherit;
+  color: var(--text);
+  background: var(--canvas);
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+  line-height: 1.5;
+  resize: vertical;
+}
+.modal-field input:focus,
+.modal-field textarea:focus {
+  border-color: var(--ibm);
+  box-shadow: 0 0 0 3px rgba(37,99,235,.12);
+  background: var(--surface);
+}
+.modal-field textarea { min-height: 110px; }
+.modal-hint { font-size: 11px; color: var(--text-4); margin-top: 1px; }
+.modal-footer {
+  padding: 14px 20px 18px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: flex-end;
+}
+.modal-cancel {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 8px 16px;
+  font-size: 13px;
+  font-family: inherit;
+  font-weight: 500;
+  color: var(--text-3);
+  cursor: pointer;
+  transition: background .12s;
+}
+.modal-cancel:hover { background: var(--canvas); }
+.modal-save {
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius);
+  padding: 8px 20px;
+  font-size: 13px;
+  font-family: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  letter-spacing: .2px;
+  box-shadow: var(--shadow-pill);
+  transition: filter .15s, transform .1s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.modal-save:hover:not(:disabled) { filter: brightness(1.1); transform: translateY(-1px); }
+.modal-save:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+.modal-status {
+  font-size: 12px;
+  margin-right: auto;
+  min-height: 16px;
+}
+.modal-status.ok  { color: #16a34a; }
+.modal-status.err { color: var(--danger); }
+
+/* Live status pill */
+.live-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(6,182,212,.12);
+  border: 1px solid rgba(6,182,212,.30);
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--cyan);
+  letter-spacing: .15px;
+  white-space: nowrap;
+}
+.live-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 6px var(--cyan);
+  animation: pulse-dot 2s infinite;
+}
+.live-pill.demo .live-dot { background: #fb923c; box-shadow: 0 0 6px #fb923c; }
+.live-pill.demo { color: #fb923c; border-color: rgba(251,146,60,.30); background: rgba(251,146,60,.10); }
+.live-pill.err .live-dot { background: #f87171; box-shadow: 0 0 6px #f87171; }
+.live-pill.err { color: #f87171; border-color: rgba(248,113,113,.30); background: rgba(248,113,113,.10); }
+@keyframes pulse-dot {
+  0%,100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: .6; transform: scale(.85); }
+}
+
+/* ── Layout ──────────────────────────────────────────────────── */
+.layout {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr var(--sidebar-w);
+  height: calc(100vh - var(--header-h));
+  margin-top: var(--header-h);
+}
+
+/* ── Chat panel (left) ───────────────────────────────────────── */
+.chat-panel {
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--border);
+  overflow: hidden;
+  background: transparent;
+}
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 20px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  position: relative;
+  z-index: 1;
+}
+
+/* Welcome banner */
+/* .welcome kept for backwards-compat but hidden when hero card is shown */
+.welcome { display: none; }
+
+/* ── Message bubbles ─────────────────────────────────────────── */
+.msg { display: flex; flex-direction: column; gap: 2px; }
+
+.msg.user .bubble {
+  align-self: flex-end;
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  color: #fff;
+  border-radius: 18px 18px 4px 18px;
+  padding: 10px 16px;
+  max-width: 74%;
+  font-size: 13.5px;
+  box-shadow: var(--shadow-pill);
+  line-height: 1.55;
+}
+.msg.bot .bubble {
+  align-self: flex-start;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px 18px 18px 18px;
+  border-left: 3px solid var(--ibm);
+  padding: 0;
+  overflow: hidden;
+  max-width: 100%;
+  width: 100%;
+  box-shadow: var(--shadow-card);
+}
+
+/* Bot bubble inner sections */
+.bubble-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 16px 10px;
+  border-bottom: 1px solid var(--border-soft);
+  background: linear-gradient(to right, #f8faff, #fff);
+}
+.eq-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--ibm-light);
+  border: 1px solid var(--ibm-mid);
+  color: var(--ibm-dark);
+  border-radius: 20px;
+  padding: 3px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: .15px;
+  white-space: nowrap;
+}
+.demo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  color: #c2410c;
+  border-radius: 20px;
+  padding: 2px 9px;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .3px;
+  margin-left: auto;
+}
+.bubble-body { padding: 14px 16px 15px; }
+
+/* Alert box */
+.alert-box {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  background: linear-gradient(135deg, #fff1f2 0%, #fff7ed 100%);
+  border: 1px solid var(--danger-border);
+  border-left: 4px solid var(--danger);
+  border-radius: var(--radius);
+  padding: 11px 14px;
+  margin-bottom: 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--danger);
+  line-height: 1.5;
+}
+.alert-box::before { content: "🚨"; flex-shrink: 0; font-size: 15px; }
+
+/* Steps */
+.steps-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .7px;
+  text-transform: uppercase;
+  color: var(--text-4);
+  margin-bottom: 10px;
+}
+.steps-list {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  counter-reset: step;
+}
+.steps-list li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  counter-increment: step;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-2);
+}
+.steps-list li::before {
+  content: counter(step);
+  flex-shrink: 0;
+  width: 22px; height: 22px;
+  background: linear-gradient(135deg, var(--ibm-light), var(--ibm-mid));
+  color: var(--ibm-dark);
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+  box-shadow: 0 1px 3px rgba(37,99,235,.18);
+}
+
+/* Clarifying question */
+.clarify-box {
+  display: flex;
+  gap: 8px;
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+  border-radius: var(--radius);
+  padding: 10px 13px;
+  margin-top: 12px;
+  font-size: 13px;
+  color: #92400e;
+  line-height: 1.55;
+}
+.clarify-box::before { content: "❓"; flex-shrink: 0; }
+
+/* SOP citation chips */
+.refs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 13px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-soft);
+}
+.ref-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #f8faff;
+  border: 1px solid #c7d7fe;
+  color: var(--ibm-darker, #1e40af);
+  border-radius: 20px;
+  padding: 3px 11px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: default;
+  transition: box-shadow .15s, transform .12s;
+}
+.ref-tag:hover {
+  box-shadow: 0 2px 8px rgba(37,99,235,.18);
+  transform: translateY(-1px);
+}
+
+/* Context preview */
+.context-preview {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 8px 12px;
+  font-size: 11px;
+  font-family: 'IBM Plex Mono', monospace;
+  color: var(--text-3);
+  white-space: pre-wrap;
+  max-height: 80px;
+  overflow: hidden;
+  margin-top: 4px;
+  line-height: 1.5;
+}
+details > summary {
+  cursor: pointer;
+  color: var(--text-4);
+  font-size: 11px;
+  margin-top: 10px;
+  user-select: none;
+  list-style: none;
+  letter-spacing: .2px;
+}
+details > summary::before { content: "▸  "; }
+details[open] > summary::before { content: "▾  "; }
+
+/* Typing indicator */
+.typing { display: flex; gap: 5px; align-items: center; padding: 7px 2px; }
+.typing span {
+  width: 7px; height: 7px;
+  background: #cbd5e1;
+  border-radius: 50%;
+  animation: bounce .85s infinite;
+}
+.typing span:nth-child(2) { animation-delay: .14s; }
+.typing span:nth-child(3) { animation-delay: .28s; }
+@keyframes bounce { 0%,80%,100%{transform:translateY(0)} 40%{transform:translateY(-5px)} }
+
+/* ── Frosted-glass bottom dock ───────────────────────────────── */
+.bottom-dock {
+  background: rgba(255,255,255,.82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-top: 1px solid rgba(226,232,240,.8);
+  box-shadow: var(--shadow-dock);
+  position: relative;
+  z-index: 10;
+}
+
+/* Quick-action pill bar */
+.quick-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding: 9px 16px 8px;
+  border-bottom: 1px solid rgba(226,232,240,.7);
+}
+.qt-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(255,255,255,.9);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 5px 13px;
+  font-size: 12px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  color: var(--ibm);
+  transition: background .12s, border-color .12s, box-shadow .12s, transform .1s;
+  white-space: nowrap;
+}
+.qt-pill:hover {
+  background: var(--ibm-light);
+  border-color: var(--ibm);
+  box-shadow: var(--shadow-pill);
+  transform: translateY(-1px);
+}
+.qt-pill:active { transform: translateY(0); }
+.qt-pill:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+.qt-pill.danger { color: var(--danger); border-color: #fca5a5; }
+.qt-pill.danger:hover {
+  background: var(--danger-bg);
+  border-color: var(--danger);
+  box-shadow: 0 2px 8px rgba(220,38,38,.18);
+}
+
+/* Input row */
+.chat-input-area {
+  display: flex;
+  gap: 10px;
+  padding: 10px 14px 12px;
+  align-items: flex-end;
+}
+.chat-input-area textarea {
+  flex: 1;
+  resize: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 10px 14px;
+  font-size: 13.5px;
+  font-family: inherit;
+  color: var(--text);
+  background: var(--surface);
+  outline: none;
+  height: 44px;
+  min-height: 44px;
+  max-height: 120px;
+  overflow-y: auto;
+  transition: border-color .15s, box-shadow .15s;
+  line-height: 1.5;
+  box-shadow: var(--shadow-sm);
+}
+.chat-input-area textarea:focus {
+  border-color: var(--ibm);
+  box-shadow: 0 0 0 3px rgba(37,99,235,.12), var(--shadow-sm);
+}
+.send-btn {
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-lg);
+  padding: 0 20px;
+  height: 44px;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  letter-spacing: .2px;
+  box-shadow: var(--shadow-pill);
+  transition: filter .15s, transform .1s, box-shadow .15s;
+}
+.send-btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(37,99,235,.35);
+}
+.send-btn:active { transform: translateY(0); }
+.send-btn:disabled { opacity: .4; cursor: not-allowed; transform: none; box-shadow: none; }
+
+/* ── SOP sidebar (right) ─────────────────────────────────────── */
+.sop-panel {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-raised);
+  overflow: hidden;
+  border-left: 1px solid var(--border);
+  position: relative;
+  z-index: 1;
+}
+.sop-panel-header {
+  padding: 14px 16px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: 0 1px 4px rgba(15,23,42,.04);
+}
+.sop-panel-header h3 {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: .15px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.sop-panel-header p { font-size: 11px; color: var(--text-4); margin-top: 3px; }
+.sop-count {
+  margin-left: auto;
+  background: var(--ibm-light);
+  border: 1px solid var(--ibm-mid);
+  border-radius: 10px;
+  padding: 1px 8px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ibm);
+}
+
+.sop-search {
+  padding: 10px 12px 9px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.sop-search-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--canvas);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 7px 11px;
+  transition: border-color .15s, box-shadow .15s;
+}
+.sop-search-wrap:focus-within {
+  border-color: var(--ibm);
+  box-shadow: 0 0 0 3px rgba(37,99,235,.10);
+  background: var(--surface);
+}
+.sop-search-wrap svg { flex-shrink: 0; color: var(--text-4); }
+.sop-search-wrap input {
+  border: none;
+  outline: none;
+  font-size: 12.5px;
+  font-family: inherit;
+  color: var(--text);
+  background: transparent;
+  width: 100%;
+}
+
+.sop-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 10px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+/* SOP cards with color-coded left accent bars */
+.sop-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left-width: 3px;
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  cursor: pointer;
+  transition: border-color .15s, box-shadow .15s, transform .12s;
+  border-left-color: var(--cat-gen);
+}
+.sop-card[data-cat="psu"]  { border-left-color: var(--cat-psu); }
+.sop-card[data-cat="osc"]  { border-left-color: var(--cat-osc); }
+.sop-card[data-cat="sld"]  { border-left-color: var(--cat-sld); }
+.sop-card:hover {
+  box-shadow: var(--shadow-card);
+  transform: translateY(-1px);
+  border-color: #c7d7fe;
+  border-left-color: inherit;
+}
+.sop-card.active {
+  background: var(--ibm-light);
+  border-color: #93c5fd;
+  border-left-color: var(--ibm);
+  box-shadow: 0 0 0 2px rgba(37,99,235,.12);
+}
+.sop-card.active[data-cat="psu"] { border-left-color: var(--cat-psu); }
+.sop-card.active[data-cat="osc"] { border-left-color: var(--cat-osc); }
+.sop-card.active[data-cat="sld"] { border-left-color: var(--cat-sld); }
+.sop-card-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.4;
+}
+.sop-card.active .sop-card-title { color: var(--ibm); }
+.sop-card-preview {
+  font-size: 11px;
+  color: var(--text-4);
+  margin-top: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.4;
+}
+/* Card action row (Edit / Delete) */
+.sop-card-actions {
+  display: flex;
+  gap: 5px;
+  margin-top: 7px;
+  opacity: 0;
+  transition: opacity .15s;
+}
+.sop-card:hover .sop-card-actions { opacity: 1; }
+.card-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  background: var(--surface);
+  transition: background .12s, border-color .12s, color .12s;
+  line-height: 1.6;
+}
+.card-action-btn.edit  { color: var(--ibm); }
+.card-action-btn.edit:hover  { background: var(--ibm-light); border-color: var(--ibm); }
+.card-action-btn.del   { color: var(--danger); }
+.card-action-btn.del:hover   { background: var(--danger-bg); border-color: var(--danger); }
+
+/* SOP detail overlay */
+.sop-detail {
+  display: none;
+  position: fixed;
+  inset: var(--header-h) 0 0 0;
+  background: rgba(15,23,42,.52);
+  z-index: 300;
+  justify-content: flex-end;
+  backdrop-filter: blur(2px);
+}
+.sop-detail.open { display: flex; }
+.sop-detail-pane {
+  width: min(640px, 100%);
+  height: 100%;
+  background: var(--surface);
+  overflow-y: auto;
+  padding: 24px 24px 56px;
+  box-shadow: -8px 0 32px rgba(15,23,42,.16);
+  animation: slideIn .22s cubic-bezier(.22,.68,0,1.2);
+}
+@keyframes slideIn { from{transform:translateX(60px);opacity:0} to{transform:translateX(0);opacity:1} }
+.detail-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 2px solid var(--ibm);
+}
+.sop-detail-pane h2  {
+  font-size: 15px;
+  color: var(--text);
+  font-weight: 700;
+  line-height: 1.4;
+}
+.sop-detail-pane .close-btn {
+  flex-shrink: 0;
+  background: var(--canvas);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 5px 12px;
+  cursor: pointer;
+  font-size: 12px;
+  font-family: inherit;
+  font-weight: 500;
+  color: var(--text-3);
+  transition: background .12s, color .12s;
+  white-space: nowrap;
+}
+.sop-detail-pane .close-btn:hover { background: #fee2e2; color: var(--danger); border-color: #fca5a5; }
+/* ── Rendered Markdown inside .sop-body ─────────────────────── */
+.sop-body {
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--text-2);
+}
+.sop-body h3 {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  margin: 18px 0 7px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--border);
+}
+.sop-body h4 {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-2);
+  margin: 14px 0 5px;
+}
+.sop-body p {
+  margin: 0 0 10px;
+}
+.sop-body ul, .sop-body ol {
+  padding-left: 20px;
+  margin: 0 0 10px;
+}
+.sop-body li {
+  margin-bottom: 5px;
+  line-height: 1.65;
+}
+.sop-body strong { font-weight: 700; color: var(--text); }
+.sop-body em     { font-style: italic; }
+/* Callout / blockquote */
+.sop-body .md-callout {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-left: 4px solid #22c55e;
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  margin: 10px 0;
+  font-size: 12.5px;
+  color: #14532d;
+  line-height: 1.6;
+}
+.sop-body .md-callout.warn {
+  background: var(--warn-bg);
+  border-color: var(--warn-border);
+  border-left-color: var(--amber);
+  color: #78350f;
+}
+.sop-body .md-callout.danger {
+  background: var(--danger-bg);
+  border-color: var(--danger-border);
+  border-left-color: var(--danger);
+  color: #7f1d1d;
+}
+/* Tables */
+.sop-body .md-table-wrap {
+  overflow-x: auto;
+  margin: 12px 0;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+}
+.sop-body table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+.sop-body thead th {
+  background: linear-gradient(to bottom, #f8faff, #eff6ff);
+  color: var(--ibm-dark);
+  font-weight: 700;
+  padding: 8px 12px;
+  text-align: left;
+  border-bottom: 2px solid var(--ibm-mid);
+  white-space: nowrap;
+}
+.sop-body tbody tr:nth-child(even) { background: #f8fafc; }
+.sop-body tbody tr:hover { background: var(--ibm-light); }
+.sop-body td {
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--border-soft);
+  vertical-align: top;
+  line-height: 1.55;
+}
+.sop-body hr { display: none; }
+
+/* ── Responsive ──────────────────────────────────────────────── */
+@media (max-width: 760px) {
+  .layout { grid-template-columns: 1fr; }
+  .sop-panel { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── Header ──────────────────────────────────────────────────── -->
+<header>
+  <div class="header-left">
+    <span class="header-icon">🔬</span>
+    <div>
+      <div class="header-title">Lab Safety Copilot</div>
+      <div class="header-sub">Campus &amp; Lab Equipment Safety — Powered by IBM Granite</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <button class="add-sop-btn" onclick="openAddModal()" title="Add a custom lab rule or instrument SOP">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add SOP / Rule
+    </button>
+    <div class="live-pill" id="livePill">
+      <span class="live-dot" id="liveDot"></span>
+      <span id="liveLabel">Connecting…</span>
+    </div>
+    <!-- User pill — hidden until logged in -->
+    <div class="user-pill" id="userPill" style="display:none;">
+      <div class="user-avatar" id="userAvatar">G</div>
+      <span id="userPillLabel">Guest</span>
+      <button class="logout-btn" onclick="logout()" title="Logout / Switch User">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ── Login Screen ─────────────────────────────────────────────── -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-brand">
+      <span class="login-brand-icon">🔬</span>
+      <div>
+        <div class="login-brand-title">Lab Safety Copilot</div>
+        <div class="login-brand-sub">Campus &amp; Lab Equipment Safety — IBM Granite</div>
+      </div>
+    </div>
+    <p class="login-tagline">Sign in to get personalized lab safety guidance, manage SOPs, and query IBM Granite.</p>
+
+    <div class="login-tabs">
+      <button class="login-tab active" id="tabEmail" onclick="switchTab('email')">📧 Email</button>
+      <button class="login-tab" id="tabPhone" onclick="switchTab('phone')">📱 Phone</button>
+    </div>
+
+    <!-- Email tab -->
+    <div class="login-form-area" id="formEmail">
+      <div class="login-field">
+        <label class="login-label" for="loginName">Full Name <span style="color:#475569;font-weight:400;">(optional)</span></label>
+        <input type="text" id="loginName" placeholder="e.g. Priya Sharma" autocomplete="name" />
+      </div>
+      <div class="login-field">
+        <label class="login-label" for="loginEmail">Email Address</label>
+        <input type="email" id="loginEmail" placeholder="name@example.com" autocomplete="email" />
+      </div>
+      <div class="login-field">
+        <label class="login-label" for="loginPassword">Password / Access Code</label>
+        <input type="password" id="loginPassword" placeholder="Enter your password or OTP" autocomplete="current-password" onkeydown="if(event.key==='Enter')doEmailLogin()" />
+      </div>
+    </div>
+
+    <!-- Phone tab (hidden by default) -->
+    <div class="login-form-area" id="formPhone" style="display:none;">
+      <div class="login-field">
+        <label class="login-label" for="loginPhoneName">Full Name <span style="color:#475569;font-weight:400;">(optional)</span></label>
+        <input type="text" id="loginPhoneName" placeholder="e.g. Arjun Mehta" autocomplete="name" />
+      </div>
+      <div class="login-field">
+        <label class="login-label">Phone Number</label>
+        <div class="phone-row">
+          <select id="loginCountryCode" aria-label="Country code">
+            <option value="+91" selected>🇮🇳 +91</option>
+            <option value="+1">🇺🇸 +1</option>
+            <option value="+44">🇬🇧 +44</option>
+            <option value="+61">🇦🇺 +61</option>
+            <option value="+65">🇸🇬 +65</option>
+            <option value="+971">🇦🇪 +971</option>
+            <option value="+81">🇯🇵 +81</option>
+            <option value="+49">🇩🇪 +49</option>
+          </select>
+          <input type="tel" id="loginPhone" placeholder="10-digit number" maxlength="15" autocomplete="tel-local" />
+        </div>
+      </div>
+      <div class="login-field">
+        <label class="login-label" for="loginOTP">OTP / PIN <span style="color:#475569;font-weight:400;">(4–6 digits)</span></label>
+        <input type="text" id="loginOTP" placeholder="e.g. 123456" maxlength="6" inputmode="numeric" onkeydown="if(event.key==='Enter')doPhoneLogin()" />
+      </div>
+    </div>
+
+    <div class="login-error" id="loginError"></div>
+
+    <div class="login-actions">
+      <button class="login-submit" id="loginSubmitBtn" onclick="doEmailLogin()">Sign In →</button>
+      <div class="login-divider">or</div>
+      <button class="login-guest" onclick="doGuestLogin()">👤 Continue as Guest</button>
+    </div>
+
+    <div class="login-footer">Lab Safety Copilot · Powered by IBM Granite</div>
+  </div>
+</div>
+
+<!-- ── Split-screen layout ─────────────────────────────────────── -->
+<div class="layout" id="mainLayout" style="display:none;">
+
+  <!-- LEFT: Copilot chat -->
+  <section class="chat-panel">
+    <div class="chat-messages" id="messages">
+
+      <!-- Unified hero welcome card (populated by JS on login) -->
+      <div id="heroWelcome" style="display:none;"></div>
+
+    </div>
+
+    <!-- Frosted-glass bottom dock: pills + input -->
+    <div class="bottom-dock">
+      <div class="quick-bar">
+        <button class="qt-pill" id="qp1" onclick="quickAsk('How do I set up and power on the Benchtop DC Power Supply safely?')">🔋 Power Supply Setup</button>
+        <button class="qt-pill" id="qp2" onclick="quickAsk('What are the steps to connect an oscilloscope probe correctly and avoid ground loops?')">📡 Oscilloscope Probing</button>
+        <button class="qt-pill" id="qp3" onclick="quickAsk('What temperature should I set for lead-free soldering and how do I tin the tip?')">🔧 Soldering Station Use</button>
+        <button class="qt-pill danger" id="qp4" onclick="quickAsk('The soldering station is producing smoke and I smell burning — what do I do?')">🚨 Soldering Emergency</button>
+      </div>
+      <div class="chat-input-area">
+        <textarea id="questionInput" placeholder="Ask a lab safety question…" rows="1" onkeydown="handleKey(event)"></textarea>
+        <button class="send-btn" id="sendBtn" onclick="sendQuestion()">Ask →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT: SOP knowledge base sidebar -->
+  <aside class="sop-panel">
+    <div class="sop-panel-header">
+      <h3>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        SOP Knowledge Base
+        <span class="sop-count" id="sopCount">—</span>
+      </h3>
+      <p>Click any section to read the full procedure.</p>
+    </div>
+    <div class="sop-search">
+      <div class="sop-search-wrap">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="sopSearch" placeholder="Filter sections…" oninput="filterSOPs()" />
+      </div>
+    </div>
+    <div class="sop-list" id="sopList">
+      <p style="color:var(--text-4);font-size:12px;padding:10px 4px;">Loading SOPs…</p>
+    </div>
+  </aside>
+
+</div>
+
+<!-- Add SOP / Rule modal -->
+<div class="modal-overlay" id="addSopModal" onclick="closeAddModalOverlay(event)">
+  <div class="modal-box" role="dialog" aria-labelledby="modalTitle" aria-modal="true">
+    <div class="modal-header">
+      <h3 id="modalTitle">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add SOP / Custom Rule
+      </h3>
+      <button class="modal-close" onclick="closeAddModal()">✕ Close</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-field">
+        <label class="modal-label" for="sopEquipment">Equipment / Category Name</label>
+        <input type="text" id="sopEquipment" placeholder="e.g. Function Generator, General Lab Rules" maxlength="200" />
+      </div>
+      <div class="modal-field">
+        <label class="modal-label" for="sopSectionTitle">Section Title</label>
+        <input type="text" id="sopSectionTitle" placeholder="e.g. Pre-Use Checklist, Safety Rules" maxlength="200" />
+      </div>
+      <div class="modal-field">
+        <label class="modal-label" for="sopContent">Rules / Steps <span class="modal-hint">(Markdown supported)</span></label>
+        <textarea id="sopContent" placeholder="- Step one&#10;- Step two&#10;&#10;> ✅ Safety note here&#10;&#10;**Important:** bold text supported"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <span class="modal-status" id="modalStatus"></span>
+      <button class="modal-cancel" onclick="closeAddModal()">Cancel</button>
+      <button class="modal-save" id="modalSaveBtn" onclick="saveAddSop()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        Save to Knowledge Base
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- SOP detail overlay -->
+<div class="sop-detail" id="sopDetail" onclick="closeSopDetail(event)">
+  <div class="sop-detail-pane">
+    <div class="detail-top">
+      <h2 id="sopDetailTitle">Section</h2>
+      <button class="close-btn" onclick="closeSopDetailBtn()">✕ Close</button>
+    </div>
+    <div class="sop-body" id="sopDetailBody"></div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════
+   State
+═══════════════════════════════════════════════════════════ */
+let allSOPs = [];
+let isLoading = false;
+let activeCard = null;
+
+/* ═══════════════════════════════════════════════════════════
+   SOP category detection
+═══════════════════════════════════════════════════════════ */
+function sopCat(heading) {
+  const h = heading.toLowerCase();
+  if (h.includes('power supply') || h.includes('psu')) return 'psu';
+  if (h.includes('oscilloscope') || h.includes('dso'))  return 'osc';
+  if (h.includes('solder'))                             return 'sld';
+  return 'gen';
+}
+
+/* Strip markdown noise from sidebar preview text */
+function cleanPreview(text) {
+  return text
+    .replace(/\*\*/g, '')
+    .replace(/\*([^*]+)\*/g, '$1')
+    .replace(/^>+\s?/gm, '')
+    .replace(/\|[-|: ]+\|/g, '')
+    .replace(/\|/g, ' ')
+    .replace(/#{1,6}\s?/g, '')
+    .replace(/^-{3,}\s*$/gm, '')
+    .replace(/^\s*[-*]\s+/gm, '')
+    .replace(/^\s*\d+\.\s+/gm, '')
+    .replace(/\n+/g, ' ')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
+/* ═══════════════════════════════════════════════════════════
+   Lightweight Markdown → HTML renderer
+   Handles: ### headings, **bold**, *italic*, > blockquotes,
+   --- hr (hidden), | tables |, ordered/unordered lists,
+   paragraph wrapping.
+═══════════════════════════════════════════════════════════ */
+function mdToHtml(md) {
+  const lines = md.split('\n');
+  let html = '';
+  let i = 0;
+
+  function escH(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function inlineFormat(s) {
+    return escH(s)
+      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*([^*]+)\*/g,     '<em>$1</em>')
+      .replace(/`([^`]+)`/g,       '<code>$1</code>');
+  }
+  function calloutClass(text) {
+    const t = text.toLowerCase();
+    if (/⚠️|warning|caution|never|do not/.test(t)) return 'warn';
+    if (/🚨|danger|emergency|hazard|shock|fire/.test(t)) return 'danger';
+    return '';
+  }
+  function parseTable(tableLines) {
+    const rows = tableLines.filter(l => l.trim().startsWith('|') && !/^\|[-|: ]+\|/.test(l.trim()));
+    if (!rows.length) return '';
+    let t = '<div class="md-table-wrap"><table>';
+    rows.forEach((row, ri) => {
+      const cells = row.split('|').slice(1, -1).map(c => c.trim());
+      const tag = ri === 0 ? 'th' : 'td';
+      const tr = '<tr>' + cells.map(c => `<${tag}>${inlineFormat(c)}</${tag}>`).join('') + '</tr>';
+      if (ri === 0) t += '<thead>' + tr + '</thead><tbody>';
+      else t += tr;
+    });
+    t += '</tbody></table></div>';
+    return t;
+  }
+
+  while (i < lines.length) {
+    const line = lines[i];
+    const trimmed = line.trim();
+
+    // Blank line
+    if (!trimmed) { i++; continue; }
+
+    // Horizontal rule — hidden via CSS, emit anyway
+    if (/^-{3,}$/.test(trimmed) || /^\*{3,}$/.test(trimmed)) {
+      html += '<hr>';
+      i++;
+      continue;
+    }
+
+    // Headings
+    const hm = trimmed.match(/^(#{1,6})\s+(.+)$/);
+    if (hm) {
+      const level = Math.min(hm[1].length + 2, 6); // h3–h6
+      html += `<h${level}>${inlineFormat(hm[2])}</h${level}>`;
+      i++;
+      continue;
+    }
+
+    // Blockquote / callout
+    if (trimmed.startsWith('>')) {
+      let blockLines = [];
+      while (i < lines.length && lines[i].trim().startsWith('>')) {
+        blockLines.push(lines[i].trim().replace(/^>\s?/, ''));
+        i++;
+      }
+      const content = blockLines.join(' ');
+      const cls = calloutClass(content);
+      html += `<div class="md-callout${cls ? ' ' + cls : ''}">${inlineFormat(content)}</div>`;
+      continue;
+    }
+
+    // Table block (collect consecutive | lines)
+    if (trimmed.startsWith('|')) {
+      let tableLines = [];
+      while (i < lines.length && lines[i].trim().startsWith('|')) {
+        tableLines.push(lines[i]);
+        i++;
+      }
+      html += parseTable(tableLines);
+      continue;
+    }
+
+    // Unordered list
+    if (/^[-*]\s+/.test(trimmed)) {
+      html += '<ul>';
+      while (i < lines.length && /^\s*[-*]\s+/.test(lines[i].trim())) {
+        html += '<li>' + inlineFormat(lines[i].trim().replace(/^[-*]\s+/, '')) + '</li>';
+        i++;
+      }
+      html += '</ul>';
+      continue;
+    }
+
+    // Ordered list
+    if (/^\d+\.\s+/.test(trimmed)) {
+      html += '<ol>';
+      while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i].trim())) {
+        html += '<li>' + inlineFormat(lines[i].trim().replace(/^\d+\.\s+/, '')) + '</li>';
+        i++;
+      }
+      html += '</ol>';
+      continue;
+    }
+
+    // Plain paragraph
+    html += '<p>' + inlineFormat(trimmed) + '</p>';
+    i++;
+  }
+
+  return html;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   Boot — health check + load SOPs
+═══════════════════════════════════════════════════════════ */
+async function boot() {
+  try {
+    const h = await fetch('/api/health').then(r => r.json());
+    const pill = document.getElementById('livePill');
+    const label = document.getElementById('liveLabel');
+    if (h.demo_mode) {
+      pill.className = 'live-pill demo';
+      label.textContent = 'DEMO mode — credentials not set';
+    } else {
+      pill.className = 'live-pill';
+      label.textContent = 'IBM Granite • Live';
+    }
+  } catch {
+    const pill = document.getElementById('livePill');
+    pill.className = 'live-pill err';
+    document.getElementById('liveLabel').textContent = 'Backend unreachable';
+  }
+
+  try {
+    const data = await fetch('/api/sops').then(r => r.json());
+    allSOPs = data.sections || [];
+    document.getElementById('sopCount').textContent = allSOPs.length;
+    renderSOPList(allSOPs);
+  } catch {
+    document.getElementById('sopList').innerHTML =
+      '<p style="color:var(--danger);font-size:12px;padding:10px 4px;">Failed to load SOPs.</p>';
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SOP panel
+═══════════════════════════════════════════════════════════ */
+function renderSOPList(list) {
+  const container = document.getElementById('sopList');
+  if (!list.length) {
+    container.innerHTML = '<p style="color:var(--text-4);font-size:12px;padding:10px 4px;">No sections found.</p>';
+    return;
+  }
+  container.innerHTML = '';
+  list.forEach((s, idx) => {
+    const cat = sopCat(s.heading);
+    const card = document.createElement('div');
+    card.className = 'sop-card';
+    card.dataset.cat = cat;
+    card.dataset.sopId = idx;
+    const preview = cleanPreview(s.body).slice(0, 90);
+    card.innerHTML =
+      '<div class="sop-card-title">' + escHtml(s.heading) + '</div>' +
+      '<div class="sop-card-preview">' + escHtml(preview) + '…</div>' +
+      '<div class="sop-card-actions">' +
+        '<button class="card-action-btn edit" title="Edit this SOP section">' +
+          '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>' +
+          'Edit' +
+        '</button>' +
+        '<button class="card-action-btn del" title="Delete this SOP section">' +
+          '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>' +
+          'Delete' +
+        '</button>' +
+      '</div>';
+
+    // Open detail view on card click (not on button clicks)
+    card.onclick = () => {
+      if (activeCard) activeCard.classList.remove('active');
+      card.classList.add('active');
+      activeCard = card;
+      openSopDetail(s);
+    };
+
+    // Edit button
+    card.querySelector('.card-action-btn.edit').addEventListener('click', (e) => {
+      e.stopPropagation();
+      openEditModal(idx, s);
+    });
+
+    // Delete button
+    card.querySelector('.card-action-btn.del').addEventListener('click', (e) => {
+      e.stopPropagation();
+      confirmDeleteSop(idx, s.heading);
+    });
+
+    container.appendChild(card);
+  });
+}
+
+function filterSOPs() {
+  const q = document.getElementById('sopSearch').value.toLowerCase();
+  if (!q) { renderSOPList(allSOPs); return; }
+  renderSOPList(allSOPs.filter(s =>
+    s.heading.toLowerCase().includes(q) || s.body.toLowerCase().includes(q)
+  ));
+}
+
+function openSopDetail(s) {
+  document.getElementById('sopDetailTitle').textContent = s.heading;
+  document.getElementById('sopDetailBody').innerHTML = mdToHtml(s.body);
+  document.getElementById('sopDetail').classList.add('open');
+}
+function closeSopDetailBtn() {
+  document.getElementById('sopDetail').classList.remove('open');
+  if (activeCard) { activeCard.classList.remove('active'); activeCard = null; }
+}
+function closeSopDetail(e) {
+  if (e.target === document.getElementById('sopDetail')) closeSopDetailBtn();
+}
+
+/* ═══════════════════════════════════════════════════════════
+   Chat
+═══════════════════════════════════════════════════════════ */
+function quickAsk(text) {
+  document.getElementById('questionInput').value = text;
+  sendQuestion();
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendQuestion(); }
+}
+
+async function sendQuestion() {
+  if (isLoading) return;
+  const input = document.getElementById('questionInput');
+  const question = input.value.trim();
+  if (!question) return;
+
+  const hw = document.getElementById('heroWelcome');
+  if (hw) hw.style.display = 'none';
+
+  appendMessage('user', question);
+  input.value = '';
+  input.style.height = 'auto';
+
+  const typingId = appendTyping();
+  setLoading(true);
+
+  try {
+    const res = await fetch('/api/ask', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question }),
+    });
+    if (!res.ok) throw new Error('API error ' + res.status);
+    const data = await res.json();
+    removeTyping(typingId);
+    appendStructuredResponse(data);
+  } catch (err) {
+    removeTyping(typingId);
+    appendMessage('bot-error', '⚠️ Could not reach the server. Make sure the backend is running: uvicorn main:app --reload');
+  } finally {
+    setLoading(false);
+  }
+}
+
+function appendMessage(role, text) {
+  const messages = document.getElementById('messages');
+  const div = document.createElement('div');
+  div.className = 'msg ' + (role === 'user' ? 'user' : 'bot');
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  if (role === 'bot' || role === 'bot-error') {
+    bubble.innerHTML = '<div class="bubble-body" style="padding:12px 16px;">' + escHtml(text) + '</div>';
+  } else {
+    bubble.textContent = text;
+  }
+  div.appendChild(bubble);
+  messages.appendChild(div);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function appendTyping() {
+  const messages = document.getElementById('messages');
+  const id = 'typing-' + Date.now();
+  const div = document.createElement('div');
+  div.id = id;
+  div.className = 'msg bot';
+  div.innerHTML = '<div class="bubble"><div class="bubble-body" style="padding:10px 16px;"><div class="typing"><span></span><span></span><span></span></div></div></div>';
+  messages.appendChild(div);
+  messages.scrollTop = messages.scrollHeight;
+  return id;
+}
+function removeTyping(id) {
+  const el = document.getElementById(id);
+  if (el) el.remove();
+}
+
+function appendStructuredResponse(d) {
+  const messages = document.getElementById('messages');
+  const div = document.createElement('div');
+  div.className = 'msg bot';
+
+  let html = '<div class="bubble">';
+
+  /* ── Bubble header ── */
+  html += '<div class="bubble-header">';
+  html += '<span class="eq-badge">🔬 ' + escHtml(d.equipment_identified) + '</span>';
+  if (d.demo_mode) html += '<span class="demo-badge">⚡ DEMO</span>';
+  html += '</div>';
+
+  /* ── Bubble body ── */
+  html += '<div class="bubble-body">';
+
+  /* Safety alert */
+  if (d.immediate_safety_alert) {
+    html += '<div class="alert-box">' + escHtml(d.immediate_safety_alert) + '</div>';
+  }
+
+  /* Steps */
+  if (d.step_by_step_guidance && d.step_by_step_guidance.length) {
+    html += '<div class="steps-label">Step-by-Step Guidance</div>';
+    html += '<ol class="steps-list">';
+    d.step_by_step_guidance.forEach(step => {
+      html += '<li>' + escHtml(step.replace(/^\d+\.\s*/, '')) + '</li>';
+    });
+    html += '</ol>';
+  }
+
+  /* Clarifying question */
+  if (d.clarifying_question) {
+    html += '<div class="clarify-box">' + escHtml(d.clarifying_question) + '</div>';
+  }
+
+  /* SOP citation chips */
+  if (d.sop_references && d.sop_references.length) {
+    html += '<div class="refs">';
+    d.sop_references.forEach(ref => {
+      html += '<span class="ref-tag">📄 ' + escHtml(ref) + '</span>';
+    });
+    html += '</div>';
+  }
+
+  /* Collapsible context preview */
+  if (d.retrieved_context_preview) {
+    html += '<details><summary>Retrieved SOP context preview</summary><div class="context-preview">' + escHtml(d.retrieved_context_preview) + '</div></details>';
+  }
+
+  html += '</div>'; /* bubble-body */
+  html += '</div>'; /* bubble */
+
+  div.innerHTML = html;
+  messages.appendChild(div);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function setLoading(val) {
+  isLoading = val;
+  document.getElementById('sendBtn').disabled = val;
+  document.getElementById('questionInput').disabled = val;
+  ['qp1','qp2','qp3','qp4'].forEach(id => {
+    document.getElementById(id).disabled = val;
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════
+   Add / Edit SOP modal — shared for POST (add) and PUT (edit)
+═══════════════════════════════════════════════════════════ */
+
+// -1 = add mode; ≥0 = edit mode (the sop_id being edited)
+let _modalEditId = -1;
+
+function _openModal(editId, equipment, sectionTitle, content) {
+  _modalEditId = editId;
+  const isEdit = editId >= 0;
+  document.getElementById('modalTitle').innerHTML =
+    '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">' +
+    (isEdit
+      ? '<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>'
+      : '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>') +
+    '</svg> ' + (isEdit ? 'Edit SOP Section' : 'Add SOP / Custom Rule');
+  document.getElementById('sopEquipment').value = equipment || '';
+  document.getElementById('sopSectionTitle').value = sectionTitle || '';
+  document.getElementById('sopContent').value = content || '';
+  document.getElementById('modalStatus').textContent = '';
+  document.getElementById('modalStatus').className = 'modal-status';
+  document.getElementById('addSopModal').classList.add('open');
+  document.getElementById('sopEquipment').focus();
+}
+
+function openAddModal() {
+  _openModal(-1, '', '', '');
+}
+
+function openEditModal(sopId, s) {
+  // Parse equipment and section title back out of "Equipment — Section Title"
+  const sep = ' \u2014 '; // em-dash with spaces
+  const idx = s.heading.indexOf(sep);
+  const equipment    = idx >= 0 ? s.heading.slice(0, idx) : s.heading;
+  const sectionTitle = idx >= 0 ? s.heading.slice(idx + sep.length) : '';
+  _openModal(sopId, equipment, sectionTitle, s.body);
+}
+
+function closeAddModal() {
+  document.getElementById('addSopModal').classList.remove('open');
+  _modalEditId = -1;
+}
+function closeAddModalOverlay(e) {
+  if (e.target === document.getElementById('addSopModal')) closeAddModal();
+}
+
+async function saveAddSop() {
+  const equipment    = document.getElementById('sopEquipment').value.trim();
+  const sectionTitle = document.getElementById('sopSectionTitle').value.trim();
+  const content      = document.getElementById('sopContent').value.trim();
+  const statusEl     = document.getElementById('modalStatus');
+  const saveBtn      = document.getElementById('modalSaveBtn');
+
+  if (!equipment || !sectionTitle || !content) {
+    statusEl.textContent = 'All three fields are required.';
+    statusEl.className = 'modal-status err';
+    return;
+  }
+
+  saveBtn.disabled = true;
+  statusEl.textContent = 'Saving…';
+  statusEl.className = 'modal-status';
+
+  const isEdit = _modalEditId >= 0;
+  const url    = isEdit ? `/api/sops/${_modalEditId}` : '/api/sops';
+  const method = isEdit ? 'PUT' : 'POST';
+
+  try {
+    const res = await fetch(url, {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ equipment, section_title: sectionTitle, content }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      statusEl.textContent = data.detail || 'Save failed.';
+      statusEl.className = 'modal-status err';
+      return;
+    }
+    statusEl.textContent = '✓ ' + data.message;
+    statusEl.className = 'modal-status ok';
+    await _refreshSOPList();
+    // If the edited section's detail pane was open, close it (heading may have changed)
+    if (isEdit) closeSopDetailBtn();
+    setTimeout(() => {
+      document.getElementById('sopEquipment').value = '';
+      document.getElementById('sopSectionTitle').value = '';
+      document.getElementById('sopContent').value = '';
+      closeAddModal();
+    }, 1200);
+  } catch {
+    statusEl.textContent = '⚠️ Network error — is the server running?';
+    statusEl.className = 'modal-status err';
+  } finally {
+    saveBtn.disabled = false;
+  }
+}
+
+async function confirmDeleteSop(sopId, heading) {
+  if (!confirm(`Delete SOP section:\n\n"${heading}"\n\nThis cannot be undone.`)) return;
+  try {
+    const res = await fetch(`/api/sops/${sopId}`, { method: 'DELETE' });
+    const data = await res.json();
+    if (!res.ok) {
+      alert(data.detail || 'Delete failed.');
+      return;
+    }
+    // Close detail pane if the deleted section is currently open
+    const detailTitle = document.getElementById('sopDetailTitle').textContent;
+    if (detailTitle === heading) closeSopDetailBtn();
+    await _refreshSOPList();
+  } catch {
+    alert('⚠️ Network error — could not delete the SOP section.');
+  }
+}
+
+async function _refreshSOPList() {
+  const listData = await fetch('/api/sops').then(r => r.json());
+  allSOPs = listData.sections || [];
+  document.getElementById('sopCount').textContent = allSOPs.length;
+  renderSOPList(allSOPs);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   Utility
+═══════════════════════════════════════════════════════════ */
+function escHtml(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+/* ═══════════════════════════════════════════════════════════
+   Login / Session management
+═══════════════════════════════════════════════════════════ */
+
+const SESSION_KEY = 'lsc_session';
+
+function _getSession() {
+  try {
+    const raw = sessionStorage.getItem(SESSION_KEY) || localStorage.getItem(SESSION_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch { return null; }
+}
+
+function _saveSession(session) {
+  try {
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  } catch {}
+}
+
+function _clearSession() {
+  sessionStorage.removeItem(SESSION_KEY);
+  localStorage.removeItem(SESSION_KEY);
+}
+
+/** Show login error message */
+function _loginErr(msg) {
+  const el = document.getElementById('loginError');
+  el.textContent = msg;
+  el.classList.add('visible');
+}
+function _loginErrClear() {
+  const el = document.getElementById('loginError');
+  el.textContent = '';
+  el.classList.remove('visible');
+}
+
+/** Switch between Email / Phone tabs */
+function switchTab(tab) {
+  const isEmail = tab === 'email';
+  document.getElementById('tabEmail').classList.toggle('active', isEmail);
+  document.getElementById('tabPhone').classList.toggle('active', !isEmail);
+  document.getElementById('formEmail').style.display = isEmail ? '' : 'none';
+  document.getElementById('formPhone').style.display = isEmail ? 'none' : '';
+  document.getElementById('loginSubmitBtn').onclick = isEmail ? doEmailLogin : doPhoneLogin;
+  _loginErrClear();
+}
+
+/** Email login — basic client-side validation, no real auth server needed */
+function doEmailLogin() {
+  _loginErrClear();
+  const name  = document.getElementById('loginName').value.trim();
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass  = document.getElementById('loginPassword').value.trim();
+
+  if (!email) { _loginErr('Please enter your email address.'); return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { _loginErr('Please enter a valid email address.'); return; }
+  if (!pass)  { _loginErr('Please enter your password or access code.'); return; }
+
+  const displayName = name || email.split('@')[0];
+  _completeLogin({ type: 'email', displayName, identifier: email });
+}
+
+/** Phone login — validates format + accepts any 4-6 digit OTP */
+function doPhoneLogin() {
+  _loginErrClear();
+  const name  = document.getElementById('loginPhoneName').value.trim();
+  const cc    = document.getElementById('loginCountryCode').value;
+  const phone = document.getElementById('loginPhone').value.trim().replace(/\D/g, '');
+  const otp   = document.getElementById('loginOTP').value.trim();
+
+  if (!phone || phone.length < 7) { _loginErr('Please enter a valid phone number.'); return; }
+  if (!otp || !/^\d{4,6}$/.test(otp)) { _loginErr('Please enter a 4–6 digit OTP or PIN.'); return; }
+
+  const displayName = name || (cc + ' ' + phone);
+  _completeLogin({ type: 'phone', displayName, identifier: cc + phone });
+}
+
+/** Guest login */
+function doGuestLogin() {
+  _completeLogin({ type: 'guest', displayName: 'Guest', identifier: 'guest' });
+}
+
+/** Shared login completion — save session, update UI, reveal workspace */
+function _completeLogin(session) {
+  _saveSession(session);
+  _applySession(session);
+  boot(); // load health + SOPs now that workspace is visible
+}
+
+/** Apply session state to the UI */
+function _applySession(session) {
+  // Hide login screen, show workspace
+  document.getElementById('loginScreen').classList.remove('visible');
+  document.getElementById('mainLayout').style.display = '';
+
+  // User pill in header
+  const pill  = document.getElementById('userPill');
+  const label = document.getElementById('userPillLabel');
+  const avatar = document.getElementById('userAvatar');
+  const initials = session.displayName.slice(0, 2).toUpperCase();
+  avatar.textContent = initials;
+  if (session.type === 'email')       avatar.style.background = 'linear-gradient(135deg, #2563eb, #7c3aed)';
+  else if (session.type === 'phone')  avatar.style.background = 'linear-gradient(135deg, #0d9488, #0891b2)';
+  else                                avatar.style.background = 'linear-gradient(135deg, #94a3b8, #64748b)';
+  label.textContent = session.type === 'guest' ? 'Guest Mode' : session.displayName;
+  pill.style.display = 'flex';
+
+  // Hero welcome card — unified greeting
+  const hero = document.getElementById('heroWelcome');
+  let badgeLabel, greeting, sub;
+  if (session.type === 'guest') {
+    badgeLabel = 'Guest Session • Live Granite';
+    greeting   = 'Welcome, Guest — Exploring Lab Safety Copilot';
+    sub        = 'You\'re browsing as a guest. Ask safety questions, explore SOPs, and get IBM Granite-powered guidance without signing in.';
+  } else {
+    const firstName = session.displayName.split(/[\s@]/)[0];
+    const typeLabel = session.type === 'phone' ? 'Phone Sign-In' : 'Email Sign-In';
+    badgeLabel = 'AI Safety Console • Ready';
+    greeting   = 'Welcome back, ' + escHtml(firstName) + ' — Ready to assist with lab safety &amp; SOPs';
+    sub        = typeLabel + ': ' + escHtml(session.identifier) + '. Ask me anything about safe operation, checklists, or emergency procedures.';
+  }
+  hero.style.display = '';
+  hero.innerHTML =
+    '<div class="hero-welcome">' +
+      '<button class="hero-dismiss" onclick="document.getElementById(\'heroWelcome\').style.display=\'none\'" title="Dismiss">✕</button>' +
+      '<div class="hero-badge"><span class="hero-badge-dot"></span>' + escHtml(badgeLabel) + '</div>' +
+      '<h2>' + greeting + '</h2>' +
+      '<p>' + sub + '</p>' +
+    '</div>';
+}
+
+/** Logout — clear session, reload to show login */
+function logout() {
+  _clearSession();
+  location.reload();
+}
+
+/* Auto-resize textarea */
+document.addEventListener('DOMContentLoaded', () => {
+  const ta = document.getElementById('questionInput');
+  ta.addEventListener('input', () => {
+    ta.style.height = 'auto';
+    ta.style.height = Math.min(ta.scrollHeight, 120) + 'px';
+  });
+
+  // Check for existing session before showing login
+  const session = _getSession();
+  if (session) {
+    _applySession(session);
+    boot();
+  } else {
+    // Show login screen
+    document.getElementById('loginScreen').classList.add('visible');
+    // layout is hidden by default via style="display:none;" on mainLayout
+  }
+});
+</script>
+</body>
+</html>
