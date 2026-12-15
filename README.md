@@ -8,6 +8,11 @@ An interactive laboratory equipment safety and SOP assistant built with **FastAP
 - **SOP Knowledge Base with Live CRUD:** Browse, search, add, edit, and delete lab rules and instrument SOPs directly from the sidebar, backed by `data/lab_sops.md` with immediate in-memory retrieval updates.
 - **Multi-Mode Access & Personalized Hero Banner:** Supports signing in via **Email**, **Phone Number**, or **Continue as Guest**, paired with a unified hero welcome banner and session persistence.
 
+## Live Demo
+
+**[Launch Lab Safety Copilot on Vercel](https://labsafetycopilot.vercel.app/)**
+
+> *Hosted on Vercel with FastAPI + IBM Granite (`watsonx.ai`). Supports Email, Phone, and Guest access modes.*
 ## Project Structure
 ```text
 Lab-safety-copilot/
@@ -53,5 +58,5 @@ uvicorn main:app --reload
 4. **Architecture & Safe Config (2:00 – 2:30):**
    Wrap up with the clean `FastAPI` + `watsonx.ai` backend split and note that `.env` stays local while `.env.example` is tracked in GitHub.
 
-   Once `README.md` is committed, don't forget to replace any real keys inside `.env.example` with placeholders and rotate any exposed credentials.
-
+ ## Security Note
+Never commit `.env` or real API keys to version control. Use `.env.example` for configuration templates and manage production secrets through Vercel Environment Variables.
